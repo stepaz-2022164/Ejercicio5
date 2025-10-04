@@ -1,0 +1,203 @@
+@startuml SimuladorSistemaOperativo
+
+' Configuración de estilos
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam packageStyle rectangle
+
+' Enumeración EstadoProceso
+enum EstadoProceso {
+  LISTO
+  EJECUTANDO
+  BLOQUEADO
+  TERMINADO
+}
+
+' Clase abstracta Proceso
+abstract class Proceso {
+  # pid: int
+  # nombre: String
+  # estado: EstadoProceso
+  # tiempoEjecucion: int
+  # prioridad: int
+
+  # Proceso(nombre: String, prioridad: int)
+  + {abstract} ejecutar(): void
+  + mostrarInfo(): String
+  # {abstract} mensajeInicio(): void
+  # {abstract} mensajeFin(): void
+  + getPid(): int
+  + getNombre(): String
+  + getEstado(): EstadoProceso
+  + getPrioridad(): int
+  # setPid(pid: int): void
+  # setEstado(estado: EstadoProceso): void
+  + toString(): String
+  + equals(obj: Object): boolean
+}
+
+' Clase ProcesoCPU
+class ProcesoCPU {
+  - TIEMPO_BASE: int {static final}
+  - cargaProcesamiento: int
+  - tipoCarga: String
+
+  + ProcesoCPU(nombre: String, tipoCarga: String, cargaProcesamiento: int)
+  + ejecutar(): void
+  # mensajeInicio(): void
+  # mensajeFin(): void
+  - simularCarga(): void
+  + getCargaProcesamiento(): int
+  + getTipoCarga(): String
+}
+
+' Clase ProcesoIO
+class ProcesoIO {
+  - TIEMPO_BASE: int {static final}
+  - dispositivoIO: String
+  - tiempoBloqueo: int
+  - operacionesPendientes: int
+
+  + ProcesoIO(nombre: String, dispositivoIO: String, operaciones: int)
+  + ejecutar(): void
+  # mensajeInicio(): void
+  # mensajeFin(): void
+  - simularBloqueo(): void
+  - procesarOperaciones(): void
+  + getDispositivoIO(): String
+  + getOperacionesPendientes(): int
+}
+
+' Clase Daemon
+class Daemon {
+  - TIEMPO_BASE: int {static final}
+  - servicio: String
+  - esPermanente: boolean
+  - intervaloEjecucion: int
+
+  + Daemon(nombre: String, servicio: String, intervalo: int)
+  + ejecutar(): void
+  # mensajeInicio(): void
+  # mensajeFin(): void
+  - ejecutarServicio(): void
+  + getServicio(): String
+  + getIntervaloEjecucion(): int
+  + isPermanente(): boolean
+}
+
+' Clase GeneradorPID
+class GeneradorPID {
+  - proximoPID: int
+  - pidsUsados: HashSet<Integer>
+
+  + GeneradorPID()
+  + generarPID(): int
+  + liberarPID(pid: int): void
+  + esPIDValido(pid: int): boolean
+}
+
+' Clase Planificador
+class Planificador {
+  - procesos: ArrayList<Proceso>
+  - generadorPID: GeneradorPID
+  - procesosEjecutados: int
+
+  + Planificador()
+  + agregarProceso(proceso: Proceso): boolean
+  + ejecutarProceso(pid: int): boolean
+  + ejecutarTodos(): void
+  + listarProcesos(): void
+  + buscarProceso(pid: int): Proceso
+  + obtenerEstadisticas(): String
+  + getProcesos(): ArrayList<Proceso>
+  + cantidadProcesos(): int
+}
+
+' Clase SistemaOperativoView
+class SistemaOperativoView {
+  + {static} mostrarMenuPrincipal(): void
+  + {static} mostrarMenuAgregarProceso(): void
+  + {static} mostrarProcesos(procesos: ArrayList<Proceso>): void
+  + {static} mostrarEstadisticas(estadisticas: String): void
+  + {static} solicitarPID(): int
+  + {static} mostrarMensaje(mensaje: String): void
+  + {static} mostrarError(error: String): void
+  + {static} limpiarPantalla(): void
+}
+
+' Clase Main
+class Main {
+  + {static} main(args: String[]): void
+}
+
+' Relaciones de Herencia
+Proceso <|-- ProcesoCPU
+Proceso <|-- ProcesoIO
+Proceso <|-- Daemon
+
+' Relación con Enumeración
+Proceso --> EstadoProceso : usa
+
+' Relaciones de Composición
+Planificador *-- "1" GeneradorPID : contiene
+Planificador o-- "0..*" Proceso : gestiona
+
+' Relaciones de Dependencia
+Main ..> Planificador : usa
+Main ..> SistemaOperativoView : usa
+SistemaOperativoView ..> Planificador : interactúa
+
+' Notas explicativas
+note right of Proceso
+  Clase abstracta base que define
+  el comportamiento común de
+  todos los procesos del sistema.
+
+  Implementa polimorfismo mediante
+  el método abstracto ejecutar().
+end note
+
+note right of Planificador
+  Controlador principal (MVC).
+
+  Gestiona procesos de forma
+  polimórfica sin conocer
+  su tipo específico.
+end note
+
+note bottom of SistemaOperativoView
+  Vista (MVC).
+
+  Maneja toda la interacción
+  con el usuario.
+
+  Única clase que puede usar
+  System.out.println()
+end note
+
+note left of GeneradorPID
+  Clase utilitaria que garantiza
+  la unicidad de los PIDs
+  asignados a los procesos.
+end note
+
+' Paquetes conceptuales
+package "Model" {
+  class Proceso
+  class ProcesoCPU
+  class ProcesoIO
+  class Daemon
+  class Planificador
+  class GeneradorPID
+  enum EstadoProceso
+}
+
+package "View" {
+  class SistemaOperativoView
+}
+
+package "Main" {
+  class Main
+}
+
+@enduml
