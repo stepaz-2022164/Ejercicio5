@@ -125,7 +125,7 @@ class SistemaOperativoView {
   + {static} limpiarPantalla(): void
 }
 
-' Clase Main
+' Clase vista.Main
 class Main {
   + {static} main(args: String[]): void
 }
